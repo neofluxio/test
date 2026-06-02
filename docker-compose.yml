@@ -1,0 +1,45 @@
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: dev-web
+    ports:
+      - "8001:80"       # 호스트 Nginx → WEB
+      - "2211:22"       # SSH → WEB 컨테이너
+    volumes:
+      - ./web/nginx.conf:/etc/nginx/nginx.conf
+      - ./web/dist:/usr/share/nginx/html
+    depends_on:
+      - was
+    networks:
+      - dev-frontend
+      - dev-backend
+    restart: always
+
+  was:
+    build:
+      context: ./was
+      dockerfile: Dockerfile
+    container_name: dev-was
+    expose:
+      - "8080"          # 외부 직접 접근 차단
+    ports:
+      - "2212:22"       # SSH → WAS 컨테이너
+    volumes:
+      - ./was/app:/app
+    env_file:
+      - .env
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://${DB_HOST}:${DB_PORT}/${DEV_DB_NAME}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+    networks:
+      - dev-backend
+    restart: always
+
+networks:
+  dev-frontend:
+    driver: bridge
+  dev-backend:
+    driver: bridge

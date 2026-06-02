@@ -1,0 +1,16 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:mariadb://${DB_HOST:db.nexbrain.com}:${DB_PORT:3306}/${DEV_DB_NAME:nexbrain_dev}
+    username: ${DB_USERNAME:dev}
+    password: ${DB_PASSWORD:nexb0808!@}
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update # 테이블 자동 생성/갱신
+    show-sql: true # 실행되는 SQL 로그 출력
+    properties:
+      hibernate:
+        format_sql: true

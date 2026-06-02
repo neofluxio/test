@@ -1,0 +1,31 @@
+# =========================================================================
+# NexBrain Monorepo Root .gitignore
+# =========================================================================
+
+# ☕ WAS (Spring Boot) 관련 무시 설정
+was/build/
+was/.gradle/
+was/bin/
+was/out/
+was/app/*.jar
+
+# 💻 WEB (Vite + Vue 3) 관련 무시 설정
+web/node_modules/
+web/dist/
+web/.eslintcache
+
+# 🔐 환경 변수 및 설정 (민감 정보 보안)
+.env
+.env.local
+.env.*.local
+
+# 🛠️ IDE 및 OS 임시 파일 무시 설정
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+Thumbs.db
+.DS_Store

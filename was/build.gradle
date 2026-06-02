@@ -1,0 +1,48 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.14'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.nexbrain'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+// 빌드 완료 후 도커 WAS 서버 배포 및 재시작 자동화 Task
+tasks.register('deploy') {
+	dependsOn 'bootJar'
+	doLast {
+		println '>> 1. Copying bootJar to Docker WAS directory...'
+		copy {
+			from "build/libs/test-0.0.1-SNAPSHOT.jar"
+			into "app"
+			rename { String fileName -> "app.jar" }
+		}
+		println '>> 2. Restarting Docker container (dev-was)...'
+		exec {
+			commandLine 'cmd', '/c', 'docker restart dev-was'
+		}
+		println '🎉 Deployment completed successfully!'
+	}
+}
